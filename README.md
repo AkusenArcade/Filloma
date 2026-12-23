@@ -7,7 +7,13 @@ built on [Genoma](https://github.com/AkusenArcade/Genoma) and part of the
 A phyllome (*filloma* in Italian) is any organ of a plant that is a leaf or
 comes from one: a plant's pages.
 
-For this user, from a clone:
+On Arch, from the AUR:
+
+```
+paru -S filloma     # or yay
+```
+
+Or for this user, from a clone:
 
 ```
 ./install.sh --here   # ~/.local: filloma and its desktop entry, running from this checkout
