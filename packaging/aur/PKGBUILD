@@ -9,7 +9,7 @@ license=('MIT')
 # genoma draws and reads the documents (g.pdf); qpdf writes the new ones.
 depends=('genoma>=0.1.52' 'qpdf' 'xdg-utils' 'hicolor-icon-theme')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP') # the release's own
+sha256sums=('5519470ac1fa207233a47ccf7b22f426869dc2e931daa169342dbb83fd309f45')
 
 package() {
   cd "Filloma-$pkgver"
