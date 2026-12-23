@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Filloma
+GenericName=PDF viewer
+Comment=Read, reorder and merge PDF documents, in Bioma's style
+Exec=filloma %U
+Icon=dev.akusen.filloma
+Terminal=false
+Categories=Office;Viewer;
+Keywords=pdf;document;reader;viewer;merge;pages;split;rotate;
+StartupWMClass=dev.akusen.filloma
+StartupNotify=true
+MimeType=application/pdf;

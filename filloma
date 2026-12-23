@@ -1,0 +1,32 @@
+#!/bin/sh
+# Opens Filloma: the Genoma app in FILLOMA_DIR (the package's by default).
+#
+#   filloma [file.pdf …]     each in a tab; with a window open already, there
+#
+# Paths or file:// URIs.
+# GENOMA names another genoma to run it with.
+dir="${FILLOMA_DIR:-/usr/share/filloma}"
+run="${GENOMA:-genoma}"
+open=
+for a in "$@"; do
+    case "$a" in
+        file://*)
+            a=$(printf '%s' "${a#file://}" | sed 's/%\([0-9A-Fa-f][0-9A-Fa-f]\)/\\x\1/g')
+            a=$(printf '%b' "$a") ;;
+        /*) ;;
+        *) a="$PWD/$a" ;;
+    esac
+    open="$open$a
+"
+done
+# One window: what is asked goes to the one open, if there is one. A name
+# goes as it is, whatever is in it, by a file only this user reads.
+if GENOMA_IPC=filloma "$run" ipc filloma here >/dev/null 2>&1; then
+    list=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/filloma-XXXXXX")
+    printf '%s' "$open" > "$list"
+    GENOMA_IPC=filloma "$run" ipc filloma open "${XDG_ACTIVATION_TOKEN:--}" "$list" >/dev/null 2>&1
+    done=$?
+    rm -f "$list"
+    [ $done -eq 0 ] && exit 0
+fi
+GENOMA_IPC=filloma FILLOMA_OPEN="$open" exec "$run" "$dir"
