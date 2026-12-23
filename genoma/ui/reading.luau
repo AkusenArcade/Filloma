@@ -13,7 +13,9 @@ local scroll_mark = require("ui/scroll_mark")
 
 local M = {}
 
-local PAD, GAP = 16, 12
+-- The column has no margin: across the window, a page reaches its edges, and
+-- the buttons stand wholly on it (Akusen, 2026-12-24).
+local PAD, GAP = 0, 12
 -- The most a whole page is drawn at, pixels in all; and a tile's side.
 local WHOLE, TILE = 9e6, 1024
 local LEAST, MOST = 0.1, 16
@@ -126,7 +128,7 @@ function M.go(d: docs.Doc, page: number, down: number?)
     local n = quiet(function() return d.size().count end)
     if n == 0 then return end
     page = math.clamp(math.floor(page), 1, n)
-    put(d, { page = page, down = down or 0, across = 0 }, quiet(function() return M.area.value.w end) / 2, if down then 24 else GAP)
+    put(d, { page = page, down = down or 0, across = 0 }, quiet(function() return M.area.value.w end) / 2, if down then 24 else 0)
     M.on_active()
 end
 function M.scroll_by(share: number, lines: number?)
