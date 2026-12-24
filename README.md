@@ -20,7 +20,7 @@ Or for this user, from a clone:
 filloma <file.pdf …>
 ```
 
-Needs `genoma` 0.1.53 (`g.pdf`) and `qpdf`, which writes the new documents.
+Needs `genoma` 0.1.54 (`g.pdf`) and `qpdf`, which writes the new documents.
 
 ## Reading
 
