@@ -457,14 +457,16 @@ function M.let_bar_go()
     if not h.hand then M.scroll_by(h.by) end
 end
 
--- Over the pages while the bar is held, until the drag it began ends.
+-- Over the pages while the bar is held, until the drag it began ends. In the
+-- column, at the part of it seen: a wheel or a pinch goes on to what is there.
 local function hand_over(): any
-    local from = { x = 0, y = 0, at = { x = 0, y = 0 } }
+    local last = { x = 0, y = 0 }
     return g.box {
         id = "hand",
         overlay = true,
-        left = 0,
-        top = 0,
+        attach = "corner",
+        offset_x = function() local d = doc() return if d then d.at.value.x else 0 end,
+        offset_y = function() local d = doc() return if d then d.at.value.y else 0 end,
         present = function() return held.value or panning.value end,
         width = function() return M.area.value.w end,
         height = function() return M.area.value.h end,
@@ -473,7 +475,7 @@ local function hand_over(): any
             local d = quiet(doc)
             if not d or button ~= 272 then return end
             if holding then holding.hand = true end
-            from = { x = x, y = y, at = quiet(function() return d.at.value end) }
+            last = { x = x, y = y }
             panning.value = true
         end,
         on_drag = function(x: number, y: number)
@@ -482,14 +484,18 @@ local function hand_over(): any
             quiet(function()
                 local a = M.area.value
                 local w, h = whole(d, M.scale(d))
+                local at = d.at.value
                 d.at.value = {
-                    x = math.clamp(from.at.x + from.x - x, 0, math.max(0, w - a.w)),
-                    y = math.clamp(from.at.y + from.y - y, 0, math.max(0, h - a.h)),
+                    x = math.clamp(at.x + last.x - x, 0, math.max(0, w - a.w)),
+                    y = math.clamp(at.y + last.y - y, 0, math.max(0, h - a.h)),
                 }
             end)
+            last = { x = x, y = y }
             M.on_active()
         end,
         on_release = function() panning.value = false end,
+        -- The column's own click chooses and follows links.
+        on_click = function() end,
     }
 end
 
@@ -640,9 +646,9 @@ function M.new(present: () -> boolean): any
                     key = function(s: Seen) return `{s.doc.id}:{s.page}` end,
                     row = row,
                 },
+                hand_over(),
             },
         },
-        hand_over(),
         mark.mark,
     }
 end
