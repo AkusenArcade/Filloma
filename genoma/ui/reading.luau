@@ -433,6 +433,66 @@ local function link(d: docs.Doc, p: docs.Point): any
     return nil
 end
 
+-- The space bar: held, the hand that drags the pages; let go at once, a
+-- screen further (back with Shift). A bar held long enough to repeat, or
+-- that dragged something, was the hand's.
+local holding: { by: number, hand: boolean }? = nil
+local held = g.signal(false)
+local panning = g.signal(false)
+-- Text is being chosen: the bar does not take the pointer away from it.
+local choosing = false
+function M.hold_bar(back: boolean)
+    if holding then
+        holding.hand = true
+        return
+    end
+    holding = { by = if back then -0.9 else 0.9, hand = choosing }
+    held.value = not choosing
+end
+function M.let_bar_go()
+    local h = holding
+    if not h then return end
+    holding = nil
+    held.value = false
+    if not h.hand then M.scroll_by(h.by) end
+end
+
+-- Over the pages while the bar is held, until the drag it began ends.
+local function hand_over(): any
+    local from = { x = 0, y = 0, at = { x = 0, y = 0 } }
+    return g.box {
+        id = "hand",
+        overlay = true,
+        left = 0,
+        top = 0,
+        present = function() return held.value or panning.value end,
+        width = function() return M.area.value.w end,
+        height = function() return M.area.value.h end,
+        cursor = function() return if panning.value then "grabbing" else "grab" end,
+        on_press = function(button: number, x: number, y: number)
+            local d = quiet(doc)
+            if not d or button ~= 272 then return end
+            if holding then holding.hand = true end
+            from = { x = x, y = y, at = quiet(function() return d.at.value end) }
+            panning.value = true
+        end,
+        on_drag = function(x: number, y: number)
+            local d = quiet(doc)
+            if not d or not quiet(function() return panning.value end) then return end
+            quiet(function()
+                local a = M.area.value
+                local w, h = whole(d, M.scale(d))
+                d.at.value = {
+                    x = math.clamp(from.at.x + from.x - x, 0, math.max(0, w - a.w)),
+                    y = math.clamp(from.at.y + from.y - y, 0, math.max(0, h - a.h)),
+                }
+            end)
+            M.on_active()
+        end,
+        on_release = function() panning.value = false end,
+    }
+end
+
 function M.new(present: () -> boolean): any
     -- Where the pointer is in the view, and what it took hold of.
     local hand = { x = 0, y = 0 }
@@ -455,6 +515,7 @@ function M.new(present: () -> boolean): any
     local function let_go()
         dragged = pressed ~= nil and pressed.moved
         pressed = nil
+        choosing = false
         if pulling then pulling:stop() end
         pulling = nil
     end
@@ -521,6 +582,7 @@ function M.new(present: () -> boolean): any
                     -- A finger moves the pages; the mouse chooses.
                     if not d or button ~= 272 or touch then return end
                     let_go()
+                    choosing = true
                     if quiet(function() return g.modifiers().shift end) and quiet(function() return d.chosen.value end) then
                         local c = quiet(function() return d.chosen.value end)
                         d.chosen.value = { from = c.from, to = point(d, x, y), unit = c.unit }
@@ -580,6 +642,7 @@ function M.new(present: () -> boolean): any
                 },
             },
         },
+        hand_over(),
         mark.mark,
     }
 end

@@ -20,7 +20,7 @@ Or for this user, from a clone:
 filloma <file.pdf …>
 ```
 
-Needs `genoma` 0.1.52 (`g.pdf`) and `qpdf`, which writes the new documents.
+Needs `genoma` 0.1.53 (`g.pdf`) and `qpdf`, which writes the new documents.
 
 ## Reading
 
@@ -31,6 +31,7 @@ One window, a tab for each document. Documents open where they were left.
 | Wheel, two fingers, a finger | move through the pages |
 | Ctrl+wheel, pinch, + and - | closer and further |
 | W, P, Ctrl+0 | the page's width, a whole page, its own size |
+| Space held, and a drag | the hand: the pages follow it |
 | Space, Page Up and Down, arrows, Home, End | by screens, lines, pages |
 | Drag, two clicks, three clicks | choose text, a word, a line; Shift+click goes on to there |
 | Ctrl+C, Ctrl+A | copy it, choose all of it |

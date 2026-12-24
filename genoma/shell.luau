@@ -80,8 +80,9 @@ local function key(k: string, _: string?, mods: any)
     elseif not d then return
     elseif k == "F9" then side.toggle()
     elseif mods.alt and k == "Left" or k == "BackSpace" then reading.go_back()
-    elseif k == "Page_Down" or k == "space" and not mods.shift then reading.scroll_by(0.9)
-    elseif k == "Page_Up" or k == "space" then reading.scroll_by(-0.9)
+    elseif k == "space" then reading.hold_bar(mods.shift)
+    elseif k == "Page_Down" then reading.scroll_by(0.9)
+    elseif k == "Page_Up" then reading.scroll_by(-0.9)
     elseif k == "Down" then reading.scroll_by(0, 1)
     elseif k == "Up" then reading.scroll_by(0, -1)
     elseif k == "Right" then reading.go(d, quiet(function() return reading.page(d) end) + 1)
@@ -127,6 +128,7 @@ return g.window {
         align = "stretch",
         catch = true,
         on_key = key,
+        on_key_up = function(k: string) if k == "space" then reading.let_bar_go() end end,
         on_size = function(w: number, _: number) width.value = w end,
         on_drop = function(drop: any)
             for _, path in drop.files do
