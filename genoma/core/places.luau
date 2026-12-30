@@ -12,7 +12,7 @@ local file = g.file { path = state .. "/filloma/places.json", watch = false }
 export type Place = { page: number, down: number, when: number }
 local places: { [string]: Place } = {}
 do
-    local ok, read = pcall(g.parse_json, file.text or "")
+    local ok, read = pcall(g.json.decode, file.text or "")
     if ok and type(read) == "table" then
         for path, p in read do
             if type(path) == "string" and type(p) == "table" and type(p.page) == "number" and type(p.down) == "number" then
@@ -34,7 +34,7 @@ function M.leave(path: string, page: number, down: number)
     for k, p in places do table.insert(all, { path = k, when = p.when }) end
     table.sort(all, function(a, b) return a.when > b.when end)
     for i = MOST + 1, #all do places[all[i].path] = nil end
-    file:write(g.to_json(places, true))
+    file:write(g.json.encode(places, true))
 end
 
 return M
