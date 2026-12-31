@@ -228,6 +228,8 @@ function M.new(width: () -> number): any
         return g.colour.hsla(math.max(0, h), sat * 0.6, l * 0.42, 1)
     end
     local track = g.capsule {
+        -- No document open: no track and no pill, the "+" alone at the start.
+        present = function() return #shown.value > 0 end,
         width = function() return names_w() + INSET * 2 end,
         height = H + INSET * 2,
         radius = look.round((H + INSET * 2) / 2),
